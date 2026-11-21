@@ -57,17 +57,3 @@ The project is organized into different folders:
 This is only the first release of CampusFind. Reports are currently stored temporarily, so they may disappear when the server restarts.
 
 In future releases, we plan to improve the website by adding permanent data storage, better search options, and more features for managing reports.
-
-## GitHub Repository
-
-https://github.com/TayyabFarooq07/Projectpart1
-
-## Live Website
-
-Add the Render website link here after deployment.
-
-## Development Notes
-
-During this part of the project, we worked on setting up the Express application, organizing the project files, creating the homepage, and implementing the report form and table.
-
-We also used GitHub to manage the project and Render to make the website accessible online.
