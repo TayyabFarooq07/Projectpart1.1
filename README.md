@@ -66,20 +66,16 @@ User passwords are hashed before being stored in the database. Users must be log
 
 ## Deployment
 
-- GitHub is used for version control.
-- Render is used for cloud hosting.
-- MongoDB Atlas is used for cloud database storage.
+## GitHub Repository
 
-## References and Acknowledgements
+https://github.com/TayyabFarooq07/Projectpart1
 
-- Express documentation: https://expressjs.com/
-- Mongoose documentation: https://mongoosejs.com/
-- MongoDB documentation: https://www.mongodb.com/docs/
+## Live Website
 
-## Course Information
+Add the Render website link here after deployment.
 
-**Course:** INFR3120 – Web and Scripting Programming
+## Development Notes
 
-**Project:** CampusFind – Final Release
+During this part of the project, we worked on setting up the Express application, organizing the project files, creating the homepage, and implementing the report form and table.
 
-**Institution:** Ontario Tech University
+We also used GitHub to manage the project and Render to make the website accessible online.
