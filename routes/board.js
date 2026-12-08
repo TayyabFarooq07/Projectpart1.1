@@ -1,39 +1,158 @@
 const express = require('express');
+const mongoose = require('mongoose');
+const Report = require('../models/Report');
+const { requireLogin, asyncHandler } = require('../middleware/auth');
+
 const router = express.Router();
 
-// Temporary sample records for the first release. These reset when the server restarts.
-const reports = [
-  { id: 1, type: 'Lost', item: 'Water bottle', location: 'Library', date: '2026-11-18', details: 'Blue reusable bottle' },
-  { id: 2, type: 'Found', item: 'Notebook', location: 'Student Centre', date: '2026-11-19', details: 'Black spiral notebook' }
-];
-let nextId = 3;
+// Collect and clean submitted report information.
+function getValues(body) {
+    return {
+        type: String(body.type || '').trim(),
+        item: String(body.item || '').trim(),
+        location: String(body.location || '').trim(),
+        date: String(body.date || '').trim(),
+        details: String(body.details || '').trim()
+    };
+}
 
-router.get('/', (req, res) => {
-  res.render('index', { title: 'Campus Lost & Found', reports, error: null });
-});
+// Validate report fields.
+function isValid(values) {
+    return ['Lost', 'Found'].includes(values.type) &&
+        values.item &&
+        values.location &&
+        /^\d{4}-\d{2}-\d{2}$/.test(values.date) &&
+        values.item.length <= 80 &&
+        values.location.length <= 80 &&
+        values.details.length <= 300;
+}
 
-router.get('/reports/new', (req, res) => {
-  res.render('new-report', { title: 'Post an Item', error: null, values: {} });
-});
+// Display all reports stored in MongoDB.
+router.get('/', asyncHandler(async (req, res) => {
+    const reports = await Report.find()
+        .sort({ createdAt: -1 })
+        .lean();
 
-router.post('/reports', (req, res) => {
-  const type = String(req.body.type || '').trim();
-  const item = String(req.body.item || '').trim();
-  const location = String(req.body.location || '').trim();
-  const date = String(req.body.date || '').trim();
-  const details = String(req.body.details || '').trim();
-  const values = { type, item, location, date, details };
-
-  if (!['Lost', 'Found'].includes(type) || !item || !location ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      item.length > 80 || location.length > 80 || details.length > 300) {
-    return res.status(400).render('new-report', {
-      title: 'Post an Item', error: 'Please complete the required fields using the limits shown.', values
+    res.render('index', {
+        title: 'Campus Lost & Found',
+        reports
     });
-  }
+}));
 
-  reports.unshift({ id: nextId++, type, item, location, date, details });
-  res.redirect('/');
+// Display the new report form.
+router.get('/reports/new', requireLogin, (req, res) => {
+    res.render('new-report', {
+        title: 'Post an Item',
+        error: null,
+        values: {},
+        editing: false,
+        formAction: '/reports'
+    });
 });
+
+// Save a new report to MongoDB.
+router.post('/reports', requireLogin, asyncHandler(async (req, res) => {
+    const values = getValues(req.body);
+
+    if (!isValid(values)) {
+        return res.status(400).render('new-report', {
+            title: 'Post an Item',
+            error: 'Please complete all required fields.',
+            values,
+            editing: false,
+            formAction: '/reports'
+        });
+    }
+
+    await Report.create({
+        ...values,
+        createdBy: req.session.user.id
+    });
+
+    res.redirect('/');
+}));
+
+// Find a report belonging to the logged-in user.
+async function findOwnedReport(req) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+        return null;
+    }
+
+    return Report.findOne({
+        _id: req.params.id,
+        createdBy: req.session.user.id
+    });
+}
+
+// Display the edit form.
+router.get('/reports/:id/edit', requireLogin,
+    asyncHandler(async (req, res) => {
+
+    const report = await findOwnedReport(req);
+
+    if (!report) {
+        return res.status(404).render('message', {
+            title: 'Report unavailable',
+            message: 'You cannot edit this report.'
+        });
+    }
+
+    res.render('edit-report', {
+        title: 'Edit Report',
+        error: null,
+        values: report,
+        editing: true,
+        formAction: `/reports/${report._id}/edit`
+    });
+}));
+
+// Update an existing report.
+router.post('/reports/:id/edit', requireLogin,
+    asyncHandler(async (req, res) => {
+
+    const report = await findOwnedReport(req);
+
+    if (!report) {
+        return res.status(404).render('message', {
+            title: 'Report unavailable',
+            message: 'You cannot edit this report.'
+        });
+    }
+
+    const values = getValues(req.body);
+
+    if (!isValid(values)) {
+        return res.status(400).render('edit-report', {
+            title: 'Edit Report',
+            error: 'Please complete all required fields.',
+            values,
+            editing: true,
+            formAction: `/reports/${report._id}/edit`
+        });
+    }
+
+    report.set(values);
+    await report.save();
+
+    res.redirect('/');
+}));
+
+// Delete a report belonging to the logged-in user.
+router.post('/reports/:id/delete', requireLogin,
+    asyncHandler(async (req, res) => {
+
+    const report = await findOwnedReport(req);
+
+    if (!report) {
+        return res.status(404).render('message', {
+            title: 'Report unavailable',
+            message: 'You cannot delete this report.'
+        });
+    }
+
+    await report.deleteOne();
+
+    res.redirect('/');
+}));
 
 module.exports = router;

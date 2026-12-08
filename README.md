@@ -1,73 +1,85 @@
-# CampusFind – Project Part 1
+# CampusFind – Project Part 2: Final Release
 
 ## Project Overview
 
-CampusFind is a lost and found website designed for students on campus. The purpose of the website is to make it easier for students to report missing items and share information about items they have found.
+CampusFind is a lost and found website designed for students on campus. It allows students to report missing items, share information about found items, and view recent reports.
 
-For the first part of the project, we focused on creating a working homepage, a form for submitting reports, and a table that displays lost and found items. The website is still in its early stages, but the main features are working.
+For Part 2, we built on our original website by adding user authentication, permanent database storage, and functionality for managing reports.
 
 ## Features
 
-The first release includes:
-
-- A homepage with the CampusFind name and logo.
-- A button that takes users to the report form.
-- A form for reporting lost or found items.
-- A table showing submitted reports.
-- A responsive layout for different screen sizes.
+- User registration and login
+- Secure password hashing
+- Login and logout navigation
+- View lost and found reports
+- Submit new reports
+- Edit and delete personal reports
+- Delete confirmation
+- Permanent storage using MongoDB Atlas
+- Responsive website design
+- Protected routes for logged-in users
 
 ## Technologies Used
 
-- **Node.js:** Runs the application.
-- **Express.js:** Handles the server and website routes.
-- **EJS:** Displays the website pages.
-- **HTML and CSS:** Used for the page structure and design.
-- **JavaScript:** Used for application functionality.
-- **GitHub:** Stores the project files and tracks changes.
-- **Render:** Hosts the website online.
+- Node.js
+- Express.js
+- EJS
+- HTML and CSS
+- JavaScript
+- MongoDB Atlas
+- Mongoose
+- bcryptjs
+- Express Session
+- Connect Mongo
+- GitHub
+- Render
 
-## Project Files
+## Project Structure
 
-The project is organized into different folders:
-
-- `app.js` – Main Express application file.
-- `routes/` – Contains the routes and report functionality.
-- `views/` – Contains the EJS pages.
-- `public/` – Contains the CSS and logo.
-- `docs/` – Contains the project description and group contribution document.
-- `package.json` – Lists the dependencies and start command.
+- `config/` – Database connection
+- `models/` – User and report database models
+- `middleware/` – Authentication and error handling
+- `routes/` – Authentication and report functionality
+- `views/` – Website pages and partials
+- `public/` – Stylesheets and logo
+- `app.js` – Main application file
+- `package.json` – Project dependencies
+- `.gitignore` – Prevents private files from being uploaded
 
 ## How to Run the Project
 
-1. Download or clone the GitHub repository.
-2. Open the project folder in VS Code.
-3. Open the terminal.
-4. Install the dependencies:
+1. Clone the GitHub repository.
+2. Open the project in VS Code.
+3. Run `npm install`.
+4. Create a `.env` file containing the following variables:
 
-   `npm install`
+   - `MONGODB_URI`
+   - `SESSION_SECRET`
+   - `PORT=3000`
 
-5. Start the application:
-
-   `npm start`
-
+5. Run `npm start`.
 6. Open `http://localhost:3000` in a browser.
 
-## Current Limitations
+## Security
 
-This is only the first release of CampusFind. Reports are currently stored temporarily, so they may disappear when the server restarts.
+User passwords are hashed before being stored in the database. Users must be logged in to create reports and can only edit or delete their own reports. Database credentials and session secrets are stored in environment variables and are not included in the GitHub repository.
 
-In future releases, we plan to improve the website by adding permanent data storage, better search options, and more features for managing reports.
+## Deployment
 
-## GitHub Repository
+- GitHub is used for version control.
+- Render is used for cloud hosting.
+- MongoDB Atlas is used for cloud database storage.
 
-https://github.com/TayyabFarooq07/Projectpart1
+## References and Acknowledgements
 
-## Live Website
+- Express documentation: https://expressjs.com/
+- Mongoose documentation: https://mongoosejs.com/
+- MongoDB documentation: https://www.mongodb.com/docs/
 
-Add the Render website link here after deployment.
+## Course Information
 
-## Development Notes
+**Course:** INFR3120 – Web and Scripting Programming
 
-During this part of the project, we worked on setting up the Express application, organizing the project files, creating the homepage, and implementing the report form and table.
+**Project:** CampusFind – Final Release
 
-We also used GitHub to manage the project and Render to make the website accessible online.
+**Institution:** Ontario Tech University
